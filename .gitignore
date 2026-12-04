@@ -1,3 +1,43 @@
-tests/results/
-.preview-profile/
+# Результаты проверок и отдельные браузерные профили остаются на компьютере.
+/tests/results/
+/.preview-profile/
+**/browser-profile*/
+**/shot*-profile/
+**/visual-profile/
+**/user-data-dir/
+
+# Временные файлы, кэши и локальные настройки редакторов.
 *.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+~$*
+.DS_Store
+Thumbs.db
+Desktop.ini
+/.cache/
+/tmp/
+/temp/
+/node_modules/
+/.vscode/
+/.idea/
+
+# Секреты и локальные данные инструментов не предназначены для публикации.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+credentials.json
+secrets.json
+id_rsa
+id_ed25519
+/.aws/
+/.ssh/
+/.codex/
