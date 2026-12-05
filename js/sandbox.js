@@ -1,4 +1,3 @@
-/* Передаём код только новому, изолированному экземпляру среды. */
 window.CSSandbox = (() => {
   function payload(draft,checks,token){
     const names=[...new Set(checks.filter(c=>c.kind==='function').map(c=>c.name))].filter(n=>/^[a-zA-Z_$][\w$]*$/.test(n));

@@ -73,7 +73,6 @@ window.CSEditor = (() => {
     const preview=el('section','preview-panel');preview.id='step-preview';preview.append(el('h3','','Предпросмотр'),frame);
     const consoleBlock=el('details','editor-console');consoleBlock.open=true;consoleBlock.append(el('summary','','Консоль'),output);
     host.append(bar,surface,controls,status,results,preview,consoleBlock,exports);show();
-    return {results};
   }
   return {make};
 })();
