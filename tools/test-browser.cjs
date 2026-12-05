@@ -45,7 +45,8 @@ const test=async()=>{
     async function check(accept){
       await click('Проверить решение');
       const value=await until(()=>ev('document.querySelector(".check-results strong")?.textContent || (document.querySelector(".check-results").textContent.startsWith("Проверка не")?document.querySelector(".check-results").textContent:"")'),'criteria');
-      report('Code check: '+(accept?'pass':'fail')+' · '+await ev('document.title'),value===(accept?'Все критерии выполнены':'Есть критерии для доработки'));
+      const detail=await ev('document.querySelector(".check-results").textContent');
+      report('Code check: '+(accept?'pass':'fail')+' · '+await ev('document.title')+' · '+detail,value===(accept?'Все критерии выполнены':'Есть критерии для доработки'));
     }
     await goto('index.html');
     report('home has three courses and actual count',await ev('document.querySelectorAll(".route-card").length===3 && document.querySelector("#available").textContent.includes(CSCurriculum.lookup.size)'));

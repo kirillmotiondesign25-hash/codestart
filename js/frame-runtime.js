@@ -95,8 +95,17 @@ function bootstrap(payload) {
     if(payload.draft.js){
       const user=document.createElement('script');user.textContent=payload.draft.js;document.body.append(user);
     }
-    if(checks.length){
+    const probeSolution=()=>{
       const probe=document.createElement('script');probe.textContent=payload.probe;document.body.append(probe);
+    };
+    if(checks.some(c=>['css','tracks','width'].includes(c.kind))){
+      // В новом кадре дождёмся раскладки; таймер работает и если кадр вне экрана.
+      let measured=false;
+      const measure=()=>{if(!measured){measured=true;probeSolution();}};
+      requestAnimationFrame(()=>requestAnimationFrame(measure));
+      setTimeout(measure,250);
+    }else if(checks.length){
+      probeSolution();
     }
     send('ready','Запуск завершён.');
   }
