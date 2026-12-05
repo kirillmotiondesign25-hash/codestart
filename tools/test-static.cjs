@@ -8,7 +8,7 @@ const pages=['index','courses','lesson','playground','profile','about','share','
 for(const page of pages){
   const source=read(page+'.html');expect(source.includes('lang="ru"'),page+' language');
   for(const [,asset] of source.matchAll(/(?:src|href)="((?!https?:|#)[^"]+)"/g)){
-    expect(fs.existsSync(path.join(root,asset)),page+' '+asset);
+    expect(fs.existsSync(path.join(root,asset.split("?")[0])),page+' '+asset);
   }
   expect(!/Идея, которая стала проектом|От первой строки до своего проекта|Всё получится/i.test(source),'outdated phrase');
 }

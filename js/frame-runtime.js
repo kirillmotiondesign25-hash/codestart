@@ -101,9 +101,14 @@ function bootstrap(payload) {
     send('ready','Запуск завершён.');
   }
 
-  addEventListener('message',event=>{
+  const token=new URLSearchParams(location.search).get('run');
+  if(!/^[a-f0-9]{32}$/.test(token||''))return;
+  function start(event){
     const p=event.data;
-    if(event.source!==parent||!p||p.channel!=='cs-start'||p.token!==new URLSearchParams(location.search).get('run'))return;
+    if(event.source!==parent||!p||p.channel!=='cs-start'||p.token!==token)return;
+    removeEventListener('message',start);
     bootstrap(p);
-  },{once:true});
+  }
+  addEventListener('message',start);
+  parent.postMessage({channel:'cs-preview',token,kind:'boot'},'*');
 })();

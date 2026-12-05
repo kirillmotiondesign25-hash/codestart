@@ -10,12 +10,25 @@ window.CSSandbox = (() => {
   const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
   function attach(initialFrame,report){
     let frame=initialFrame;
-    function replace(){const next=frame.cloneNode(false);next.removeAttribute('src');frame.replaceWith(next);frame=next;return next;}
-    let token='',count=0,expected=0,timer,received=false;
-    function stop(){token='';clearTimeout(timer);replace();}
+    function replace(src){
+      const previous=frame,next=previous.cloneNode(false);
+      if(src)next.src=src;else next.removeAttribute('src');
+      frame=next;previous.replaceWith(next);
+    }
+    let token='',count=0,expected=0,timer,received=false,pending=null;
+    function stop(){token='';pending=null;clearTimeout(timer);replace();}
     window.addEventListener('message',e=>{
       const m=e.data;
       if(e.source!==frame.contentWindow||e.origin!=='null'||!token||!m||m.channel!=='cs-preview'||m.token!==token) return;
+      if(m.kind==='boot'){
+        if(!pending)return;
+        const next=pending;pending=null;
+        clearTimeout(timer);
+        if(expected)timer=setTimeout(()=>{stop();report('timeout','Проверка не ответила. Проверь код и запусти её снова.');},3500);
+        e.source.postMessage(next,'*');
+        return;
+      }
+      if(pending)return;
       if(m.kind==='checks'){
         if(!expected||received||!Array.isArray(m.data)||m.data.length!==expected||!m.data.every(x=>typeof x==='boolean'))return;
         received=true;clearTimeout(timer);report('checks',m.data);return;
@@ -24,14 +37,10 @@ window.CSSandbox = (() => {
     });
 
     return {stop,run(draft,checks=[]){
-      const current=replace();
       clearTimeout(timer);token=random();count=0;expected=checks.length;received=false;
-      const target=token;
-      current.addEventListener('load',()=>{
-        if(frame===current&&token===target)current.contentWindow.postMessage(payload(draft,checks,target),'*');
-      },{once:true});
-      current.src='sandbox.html?run='+target;
-      if(expected)timer=setTimeout(()=>{stop();report('timeout','Проверка не ответила. Проверь код и запусти её снова.');},3500);
+      pending=payload(draft,checks,token);
+      replace('sandbox.html?run='+token);
+      timer=setTimeout(()=>{stop();report('timeout','Предпросмотр не загрузился. Попробуй запустить его снова.');},12000);
     }};
   }
   return {attach};
