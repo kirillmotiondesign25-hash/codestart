@@ -1,32 +1,24 @@
-# Источники и применение
+# Источники и происхождение материалов
 
-Дата изучения: **3 декабря 2026 года**. Учебные объяснения и исходный код CodeStart написаны для этого проекта; готовые библиотеки в сайт не включены.
+Основная программа сверена с [MDN Curriculum](https://developer.mozilla.org/en-US/curriculum/) и [MDN Learn](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core). В модулях ссылки ведут на темы, указанные ниже. Форматы заданий вдохновлены отдельными теориями, мастерскими, практикой, повторением и тестами из [документации freeCodeCamp](https://contribute.freecodecamp.org/how-to-work-on-coding-challenges/). Объяснения, учебные примеры и критерии написаны для CodeStart. Материалы курсов и программный код из внешних проектов не копировались.
 
-## Репозитории из задания
+| Модуль | Справка |
+| --- | --- |
+| HTML: основы веб-разработки | [Basic HTML syntax](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax) |
+| HTML: основы HTML | [Headings and paragraphs](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Headings_and_paragraphs) |
+| HTML: ссылки и изображения | [Creating links](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links), [Images in HTML](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images) |
+| HTML: списки и таблицы | [HTML table basics](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics) |
+| CSS: основы | [What is CSS?](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS) |
+| CSS: Box Model | [Box model](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model) |
+| CSS: Flexbox | [Flexbox](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox) |
+| CSS: Grid | [CSS grid layout](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids) |
+| JS: введение | [Dynamic scripting](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/) |
+| JS: переменные | [Variables](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Variables) |
+| JS: условия | [Conditionals](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Conditionals) |
+| JS: функции | [Functions](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Functions) |
 
-1. [Graphify](https://github.com/Graphify-Labs/graphify), [инструкция навыка](https://raw.githubusercontent.com/Graphify-Labs/graphify/v8/skills/graphify/SKILL.md). Репозиторий и инструкция доступны. Изучен подход к карте компонентов и прослеживаемым связям. Для маленького нового проекта карта составлена вручную в `ARCHITECTURE.md`. Graphify не устанавливался, его анализатор и автоматическая генерация графа не запускались.
-2. [UI/UX Pro Max Skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [SKILL.md](https://raw.githubusercontent.com/nextlevelbuilder/ui-ux-pro-max-skill/main/.claude/skills/ui-ux-pro-max/SKILL.md). Доступен. Применены приоритеты доступности, видимого фокуса, подписей полей, предсказуемой навигации и адаптации. Палитра взята из задания, системные шрифты — без внешних загрузок. Автоматический поисковый Python-инструмент не устанавливался и не запускался; рекомендации выбраны вручную.
-3. [Anthropic-Cybersecurity-Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills). Репозиторий сообщества доступен. Изучены [проверка XSS](https://raw.githubusercontent.com/mukul975/Anthropic-Cybersecurity-Skills/main/skills/testing-for-xss-vulnerabilities/SKILL.md) и [анализ CSP](https://raw.githubusercontent.com/mukul975/Anthropic-Cybersecurity-Skills/main/skills/performing-content-security-policy-bypass/SKILL.md). Применена карта источников ввода/мест вывода и проверка изоляции. Атакующие скрипты и внешние инструменты из репозитория не выполнялись. Сначала запрошенный предполагаемый путь `implementing-content-security-policy/SKILL.md` оказался недоступен; по индексу найден фактический материал о CSP.
+Дополнительные справочники: [HTML Living Standard](https://html.spec.whatwg.org/), [CSS specifications — W3C](https://www.w3.org/Style/CSS/), [ECMAScript](https://tc39.es/ecma262/), [Современный учебник JavaScript](https://learn.javascript.ru/). Репозитории и каталоги для дальнейшей сверки (каталог freeCodeCamp Learn отобразился без содержания; для методики использована документация для авторов заданий): [MDN content](https://github.com/mdn/content), [MDN learning-area](https://github.com/mdn/learning-area), [freeCodeCamp Learn](https://www.freecodecamp.org/learn/) и [freeCodeCamp GitHub](https://github.com/freeCodeCamp/freeCodeCamp).
 
-## Технологии и учебные материалы
+Архитектурная карта составлена вручную после просмотра подхода [Graphify](https://github.com/Graphify-Labs/graphify). В оформлении учтены рекомендации по UX из [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), а в проверке границ безопасности — защитная часть [Anthropic Cybersecurity Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills). Ничего из этих пакетов не устанавливалось.
 
-- [MDN: iframe](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe) — границы sandbox и поведение встроенного документа; прочитан для реализации редактора.
-- [MDN: обучение веб-разработке](https://developer.mozilla.org/en-US/docs/Learn_web_development) — рекомендованный учащимся справочник и дальнейший маршрут.
-- [WHATWG HTML](https://html.spec.whatwg.org/) — нормативный справочник HTML для дальнейшей проверки и развития.
-- [W3C CSS](https://www.w3.org/Style/CSS/) — нормативные материалы по CSS.
-- [ECMAScript](https://tc39.es/ecma262/) — нормативная спецификация JavaScript.
-- [GitHub Docs: создание Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) — проверена последовательность публикации; на её основе подготовлен DEPLOYMENT.md.
-
-Нормативные справочники перечислены также для самостоятельной работы автора; это не утверждение о прочтении всех спецификаций целиком.
-
-## QR
-
-- [DENSO WAVE: версии и вместимость](https://www.qrcode.com/en/about/version.html) — размер матрицы и зависимость вместимости от версии/режима.
-- [Thonky: таблица блоков коррекции](https://www.thonky.com/qr-code-tutorial/error-correction-table) — вспомогательная таблица параметров версий 1–5 L: 19/7, 34/10, 55/15, 80/20, 108/26 информационных/корректирующих кодовых слов. Это справочная таблица, а не заимствованная библиотека.
-- [jsQR](https://github.com/cozmo/jsQR), [независимый декодер](https://raw.githubusercontent.com/cozmo/jsQR/master/dist/jsQR.js) — использован исключительно как внешний инструмент проверки экспортированных изображений. Загружен во временную папку операционной системы, не включён в исходники и не подключается на страницах CodeStart. Проверка выполнялась локально без отправки изображений в сервис.
-
-Собственный QR-генератор реализует ограниченное подмножество QR Model 2. Соответствие всем вариантам стандарта не заявляется; проверено декодирование поддержанных вариантов.
-
-## Графика и инструменты
-
-Логотип, favicon и иллюстрация редактора оригинальные, созданы для CodeStart. Внешние фотографии, иконки, шрифты и отзывы не использовались. Для разработки применялся ИИ-помощник Codex. Технические проверки выполнены встроенным Node.js и установленным Chrome; они не являются зависимостями сайта.
+SVG-схема `assets/images/browser-diagram.svg` нарисована для CodeStart 2.0; значок и логотипы сохранены из версии 1.0. Внешних изображений и шрифтов нет. Визуальные референсы использованы по описаниям автора; исходные изображения, код и копии макетов не включены.

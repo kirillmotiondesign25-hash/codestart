@@ -1,3 +1,40 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="CodeStart — бесплатное изучение HTML, CSS и JavaScript: 28 уроков, практика, тесты и редактор кода."><meta name="color-scheme" content="light dark"><title>Курсы — CodeStart</title><link rel="icon" type="image/svg+xml" href="assets/icons/mark.svg"><link rel="stylesheet" href="css/style.css"><script src="js/config.js" defer></script><script src="js/storage.js" defer></script><script src="js/courses.js" defer></script><script src="js/ui.js" defer></script><script src="js/quiz.js" defer></script><script src="js/qr.js" defer></script><script src="js/share.js" defer></script><script src="js/playground.js" defer></script><script src="js/app.js" defer></script></head>
-<body data-page="courses"><a class="skip" href="#main">Перейти к содержимому</a><header id="header"></header><div id="storage-warning" class="notice" role="status" hidden></div><main id="main"><div class="container page-main"><header class="page-heading"><div class="eyebrow">От простого к сложному</div><h1>Твоя траектория обучения</h1><p class="lead">HTML задаёт структуру. CSS добавляет стиль. JavaScript оживляет страницу. Пройди весь путь или выбери нужную тему.</p></header><div class="grid-3" id="course-cards"></div><div id="course-outlines"></div></div></main><footer id="footer"></footer><div id="toast" role="status" aria-live="polite"></div><noscript><p class="notice">Включи JavaScript, чтобы открыть уроки, тесты и сохранить прогресс.</p></noscript></body></html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CodeStart — структурированные курсы HTML, CSS и JavaScript с практикой в браузере.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Курсы — CodeStart</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/mark.svg">
+<script defer src="js/config.js"></script>
+<script defer src="js/courses.js"></script>
+<script defer src="js/curriculum/html.js"></script>
+<script defer src="js/curriculum/css.js"></script>
+<script defer src="js/curriculum/javascript.js"></script>
+<script defer src="js/curriculum/html-lists.js"></script>
+<script defer src="js/curriculum/css-grid.js"></script>
+<script defer src="js/curriculum/js-functions.js"></script>
+<script defer src="js/storage.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/quiz.js"></script>
+<script defer src="js/qr.js"></script>
+<script defer src="js/share.js"></script>
+<script defer src="js/sandbox.js"></script>
+<script defer src="js/playground.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body data-page="courses">
+<a class="skip" href="#main">К содержанию</a>
+<header id="header"></header>
+<p class="notice shell" id="storage-warning" role="status" hidden></p>
+<main class="shell page-main" id="main">
+<section class="page-title"><p class="eyebrow">УЧЕБНАЯ ПРОГРАММА</p><h1>Курсы.</h1><p class="lead">Начни с разметки. Затем научись оформлять страницы и добавлять интерактивность.</p></section>
+<div class="course-grid" id="course-list"></div>
+<section class="program" id="program"></section></main>
+<footer id="footer"></footer>
+<div id="toast" role="status"></div>
+<noscript><p class="notice shell">Включи JavaScript для работы курсов и редактора.</p></noscript>
+</body>
+</html>

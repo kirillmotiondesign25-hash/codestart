@@ -1,75 +1,157 @@
-/* Страницы используют общий каталог и общие компоненты, но обычные относительные URL. */
 (() => {
-  'use strict';
-  const {el,link,button}=CS;
-  CS.shell();
-  const byId=id=>CSCourses.flatMap(c=>c.lessons).find(l=>l.id===id);
-  function courseCards(target){
-    CSCourses.forEach(c=>{
-      const card=el('article','card course-card');card.style.setProperty('--course',c.color);
-      const top=el('div','course-top');top.append(el('span','course-icon',c.symbol),el('span','tag',c.level));
-      card.append(top,el('h3','',c.name),el('p','',c.description));
-      const meta=el('div','course-meta');meta.append(el('span','',c.lessons.length+' уроков'),el('span','','Теория + практика'));card.append(meta);
-      if(CS.percent(c)>0)card.append(CS.progress(CS.percent(c),'Твой прогресс'));
-      const next=c.lessons.find(l=>!CSStore.data.completed.includes(l.id))||c.lessons[0];
-      card.append(link(CS.percent(c)>0?'Продолжить курс':'Начать курс','lesson.html?id='+next.id,'button secondary'));target.append(card);
-    });
+  const {el,link,button,progress,percent,codeBlock,list}=CS;
+  const {courses,lookup,steps,moduleProgress}=CSCurriculum;
+  const root=document.querySelector('#main');
+  const page=document.body.dataset.page;
+  const params=new URLSearchParams(location.search);
+  const url=id=>'lesson.html?id='+encodeURIComponent(id);
+  const start=course=>CSStore.data.last[course.id]||steps(course)[0].id;
+  const done=step=>CSStore.data.completed.includes(step.id);
+  const renderPercent=course=>progress(percent(steps(course)),'Прогресс '+course.title);
+  function mainTitle(kicker,title,description){
+    const head=el('section','page-title');head.append(el('p','eyebrow',kicker),el('h1','',title),el('p','lead',description));return head;
   }
   function home(){
-    courseCards(document.getElementById('home-courses'));
-    const last=byId(CSStore.data.last);if(last){const start=document.getElementById('start-learning');start.textContent='Продолжить обучение';start.href='lesson.html?id='+last.id;}
-    if(CodeStartConfig.PUBLIC_SITE_URL){try{const url=CSShare.normalize(CodeStartConfig.PUBLIC_SITE_URL);CSShare.renderQR(document.getElementById('home-qr'),url);}catch{}}
+    const cards=document.querySelector('#home-courses');
+    courses.forEach((course,i)=>{
+      const card=link('', 'courses.html?course='+course.id,'route-card');
+      card.append(el('span','eyebrow','0'+(i+1)+' / '+course.label),el('h3','',course.title),el('p','',course.description),el('span','route-arrow','Программа курса →'));
+      cards.append(card);
+    });
+    const stat=document.querySelector('#available');stat.textContent=lookup.size+' доступных учебных шагов';
+    const cta=document.querySelector('#start-learning');cta.href=url(CSStore.data.recent||start(courses[0]));if(CSStore.data.recent)cta.textContent='Продолжить обучение';
+  }
+  function outline(course,active,moduleId){
+    const container=el('div','module-list');
+    course.modules.forEach((mod,i)=>{
+      const d=el('details','module');d.dataset.module=mod.id;d.open=moduleId===mod.id||(!active&&i===0);
+      const sum=el('summary');sum.append(el('span','module-num',String(i+1).padStart(2,'0')),el('strong','',mod.title),el('span','module-count',moduleProgress(mod,CSStore.data.completed)+'/'+mod.steps.length));d.append(sum);
+      for(const block of mod.blocks){
+        const g=el('div','block-outline');g.append(el('h3','',block.title));
+        for(const step of block.steps){
+          const a=link(step.title,url(step.id),'step-link');
+          if(step.id===active)a.setAttribute('aria-current','step');
+          a.prepend(el('span','step-mark'+(done(step)?' done':''),done(step)?'✓':'·'));
+          if(done(step))a.setAttribute('aria-label',step.title+' — завершено');g.append(a);
+        }
+        d.append(g);
+      }
+      container.append(d);
+    });return container;
   }
   function catalog(){
-    courseCards(document.getElementById('course-cards'));
-    const outline=document.getElementById('course-outlines');
-    CSCourses.forEach(c=>{const section=el('section','course-outline');section.id=c.id;section.append(el('h2','',c.name+' · Программа курса'));const list=el('ol','lesson-list');c.lessons.forEach(l=>{const li=el('li'),a=link('','lesson.html?id='+l.id);a.append(el('span','',l.number+'. '+l.title),el('span','muted',CSStore.data.completed.includes(l.id)?'Пройдено':'Урок'));li.append(a);list.append(li);});section.append(list,link('Итоговый тест по '+c.name,'lesson.html?test='+c.id,'button secondary mt'));outline.append(section);});
+    const target=document.querySelector('#course-list'),program=document.querySelector('#program');
+    const chosen=courses.find(c=>c.id===params.get('course'))||courses[0];
+    courses.forEach((course,i)=>{
+      const card=el('section','course-card'+(course===chosen?' selected':''));
+      card.append(el('p','eyebrow','0'+(i+1)+' / '+course.label+' / с нуля'),el('h2','',course.title),el('p','',course.description),
+        el('p','course-count','Разделов: '+course.modules.length+' · Шагов: '+steps(course).length),renderPercent(course));
+      const ct=el('div','actions');ct.append(link(CSStore.data.last[course.id]?'Продолжить':'Начать',url(start(course)),'button'));
+      const route=link('Программа','courses.html?course='+course.id+'#program','button secondary');if(course===chosen)route.setAttribute('aria-current','true');ct.append(route);card.append(ct);target.append(card);
+    });
+    program.append(el('h2','','Программа: '+chosen.title),outline(chosen));
+    const planned=chosen.plan.filter(title=>!chosen.modules.some(m=>m.title===title));
+    if(planned.length){const road=el('details','roadmap');road.append(el('summary','','Следующие модули (в разработке)'),list(planned));program.append(road);}
   }
-  function lessonPage(){
-    const params=new URLSearchParams(location.search),testId=params.get('test');
-    const lesson=byId(params.get('id')||'html-1');const course=CSCourses.find(c=>c.id===(testId||lesson?.course));
-    const content=document.getElementById('lesson-content'),sidebar=document.getElementById('lesson-sidebar');
-    if(!course||!testId&&!lesson){content.append(el('h1','','Урок не найден'),el('p','','Проверь адрес или выбери урок из каталога.'),link('Открыть курсы','courses.html','button'));return;}
-    document.title=(testId?'Тест по '+course.name:lesson.title)+' — CodeStart';
-    sidebar.append(el('h2','',course.name));const courseProgress=CS.progress(CS.percent(course),'Пройдено уроков');sidebar.append(courseProgress);
-    const toggle=button('Уроки курса',()=>{const open=sidebar.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));},'button secondary full sidebar-toggle hidden');toggle.setAttribute('aria-expanded','false');sidebar.append(toggle);
-    const list=el('ol','lesson-list');course.lessons.forEach(l=>{const li=el('li'),a=link(l.number+'. '+l.title+(CSStore.data.completed.includes(l.id)?' ✓':''),'lesson.html?id='+l.id);if(!testId&&l.id===lesson.id)a.setAttribute('aria-current','page');li.append(a);list.append(li);});const testLink=el('li');testLink.append(link('Итоговый тест','lesson.html?test='+course.id));list.append(testLink);sidebar.append(list);
-    content.append(link('Все курсы','courses.html','breadcrumbs'));
-    if(testId){content.append(el('h1','','Проверь себя: '+course.name),el('p','lead','По одному вопросу из каждого урока. После проверки ты увидишь результат и объяснение каждого ответа.'));
-      const best=CSStore.data.scores[course.id];if(best!==undefined)content.append(el('p','','Лучший результат: '+best+'%'));
-      CSQuiz.render(content,course.lessons.map(l=>l.quiz),course.id);return;
+  function lesson(){
+    const old=params.get('id');
+    let entry=lookup.get(old);
+    if(!entry && (/^(html|css|js)-\d{1,2}$/.test(old||'')||params.has('test'))){
+      const c=courses.find(c=>c.id===(params.get('test')||old?.split('-')[0]))||courses[0];
+      const panel=mainTitle('АРХИВНЫЙ МАРШРУТ','Программа обновилась','По этой ссылке открывался урок версии 1.0. Выбери подходящую тему в новой программе.');
+      panel.append(link('Программа '+c.title,'courses.html?course='+c.id,'button'));root.append(panel);return;
     }
-    CSStore.data.last=lesson.id;CSStore.save();
-    content.append(el('div','eyebrow','Урок '+lesson.number+' из '+course.lessons.length+' · '+course.name),el('h1','',lesson.title));
-    const goal=el('div','goal');goal.append(el('strong','','После этого урока ты сможешь'),el('p','',lesson.goal));content.append(goal,el('h2','','Разберёмся вместе'));
-    lesson.theory.forEach(p=>content.append(el('p','',p)));content.append(CS.codeBlock(lesson.code));
-    const practice=el('section','card practice');practice.append(el('h2','','Теперь твоя очередь'),el('p','',lesson.task),link('Открыть Playground','playground.html','button secondary'));content.append(practice);
-    const details=el('details');details.append(el('summary','','Нужна подсказка?'),el('p','',lesson.hint));content.append(details,el('h2','','Проверь понимание'));
-    const quiz=el('div');content.append(quiz);
-    const bottom=el('div','lesson-bottom');const complete=button(CSStore.data.completed.includes(lesson.id)?'Урок завершён':'Завершить урок',()=>{CSStore.complete(lesson.id,lesson.title);complete.textContent='Урок завершён';complete.disabled=true;courseProgress.replaceChildren(...CS.progress(CS.percent(course),'Пройдено уроков').childNodes);CS.toast('Прогресс сохранён. Продолжай в своём темпе.');});
-    const already=CSStore.data.completed.includes(lesson.id);complete.disabled=already||CSStore.data.scores[lesson.id]!==100;
-    CSQuiz.render(quiz,[lesson.quiz],lesson.id,()=>{if(!CSStore.data.completed.includes(lesson.id))complete.disabled=false;});
-    bottom.append(el('p','help','Выполни практику и правильно ответь на мини-тест, затем отметь урок завершённым. Практику ты проверяешь самостоятельно.'));
-    const actions=el('div','actions');actions.append(complete);const next=course.lessons[lesson.number];actions.append(link(next?'Следующий урок':'Итоговый тест',next?'lesson.html?id='+next.id:'lesson.html?test='+course.id,'button secondary'));bottom.append(actions);content.append(bottom);
+    if(!entry&&!old)entry=lookup.get(CSStore.data.recent||steps(courses[0])[0].id);
+    if(!entry){const panel=mainTitle('МАРШРУТ','Шаг не найден','Выбери шаг из доступных модулей.');panel.append(link('Открыть курсы','courses.html','button'));root.append(panel);return;}
+    const {course,module,block,step}=entry,all=steps(course),index=all.indexOf(step);
+    CSStore.visit(course,step);
+    document.title=step.title+' — CodeStart';
+    const top=el('div','lesson-top'),topLine=el('div','lesson-breadcrumb');
+    const crumb=link(course.title,'courses.html?course='+course.id);topLine.append(crumb,el('span','','/ '+module.title),el('strong','','Шаг '+(module.steps.indexOf(step)+1)+' из '+module.steps.length));
+    const bar=el('div','lesson-progress');const updateBar=()=>bar.replaceChildren(renderPercent(course));updateBar();top.append(topLine,bar);root.append(top);
+    const layout=el('div','study-layout'+(step.checks?' with-editor':''));
+    const side=el('aside','study-sidebar'),nav=el('nav','study-nav');nav.id='study-nav';nav.setAttribute('aria-label','Программа курса');
+    const toggle=button('Программа курса',()=>{
+      nav.hidden=!nav.hidden;toggle.setAttribute('aria-expanded',String(!nav.hidden));
+    },'text-button study-toggle');toggle.setAttribute('aria-controls',nav.id);
+    nav.hidden=matchMedia('(max-width: 760px)').matches;toggle.setAttribute('aria-expanded',String(!nav.hidden));
+    nav.append(outline(course,step.id,module.id));side.append(toggle,nav);
+    const article=el('article','study-content'),status=el('p','step-status');status.setAttribute('role','status');
+    function update(){
+      updateBar();status.textContent=done(step)?'✓ Шаг завершён':'Шаг ещё не завершён';
+      const count=nav.querySelector('[data-module="'+module.id+'"] .module-count');
+      if(count)count.textContent=moduleProgress(module,CSStore.data.completed)+'/'+module.steps.length;
+      const mark=nav.querySelector('[aria-current="step"] .step-mark');
+      if(mark&&done(step)){mark.textContent='✓';mark.classList.add('done');mark.parentElement.setAttribute('aria-label',step.title+' — завершено');}
+    }
+    article.id='step-instructions';
+    article.append(el('p','eyebrow',block.title),el('h1','',step.title));
+    if(step.goal!==step.title)article.append(el('p','lesson-goal',step.goal));
+    article.append(status);update();
+    window.addEventListener('cs-storage',update);
+    if(step.body)article.append(el('p','',step.body));
+    if(step.terms)article.append(el('h2','','Ключевые понятия'),list(step.terms));
+    if(step.code)article.append(codeBlock(step.code));
+    if(block.type==='theory'&&course.id==='html'&&!step.code.includes('<img')&&!step.code.includes('<!doctype')){
+      const demo=el('details','lesson-demo'),frame=el('iframe','example-preview');
+      frame.title='Результат примера';frame.setAttribute('sandbox','');frame.srcdoc='<!doctype html><meta charset="utf-8"><body>'+step.code;demo.append(el('summary','','Как выглядит результат'),frame);article.append(demo);
+    }
+    if(step.explain)article.append(el('p','',step.explain));
+    if(step.mistake)article.append(el('p','mistake','Частая ошибка: '+step.mistake));
+    if(step.skills)article.append(el('h2','','Проверь себя'),list(step.skills),button('Отметить повторение',()=>{CSStore.complete(step);CS.toast('Повторение завершено');}));
+    if(step.task)article.append(el('h2','','Условие'),el('p','',step.task));
+    if(step.hints?.length){
+      const section=el('section','hint-list');section.append(el('h2','','Подсказки'));
+      step.hints.forEach((hint,i)=>{const d=el('details','hint');d.append(el('summary','','Подсказка '+(i+1)),el('p','',hint));section.append(d);});article.append(section);
+    }
+    if(step.checks)article.append(el('h2','','Критерии'),list(step.checks.map(c=>c.label)));
+    if(step.questions){article.append(el('h2','','Проверь понимание'));CSQuiz.mount(article,step.questions,step);}
+    const source=link('Источник: MDN',module.source,'source');article.append(source);
+    const moves=el('nav','step-moves');moves.setAttribute('aria-label','Переходы между шагами');
+    if(index>0)moves.append(link('← Назад',url(all[index-1].id),'button secondary'));
+    moves.append(index<all.length-1?link('Далее →',url(all[index+1].id),'button'):link('Мой прогресс','profile.html','button'));article.append(moves);
+    layout.append(side,article);
+    if(step.checks){
+      const jumps=el('nav','study-jumps');jumps.setAttribute('aria-label','Части задания');
+      jumps.append(link('Задание','#step-instructions'),link('Редактор','#step-editor'),link('Результат','#step-preview'));root.append(jumps);
+      const lab=el('section','editor-workbench');lab.id='step-editor';lab.setAttribute('aria-label','Редактор задания');layout.append(lab);
+      CSEditor.make(lab,{code:CSStore.workshopDraft(block,step),language:step.language,checks:step.checks,pass:()=>CSStore.complete(step),save:draft=>{CSStore.data.drafts[step.id]=draft;return CSStore.save();}});
+    }
+    root.append(layout);
   }
   function profile(){
-    const name=document.getElementById('display-name');name.value=CSStore.data.name;
-    document.getElementById('name-form').addEventListener('submit',e=>{e.preventDefault();const value=name.value.trim();if(!value||value.length>40){name.setCustomValidity('Введи имя от 1 до 40 символов.');name.reportValidity();return;}CSStore.data.name=value;CSStore.save();render();CS.toast('Имя сохранено');});name.addEventListener('input',()=>name.setCustomValidity(''));
-    function render(){
-      document.getElementById('profile-greeting').textContent=CSStore.data.name?'Твой путь, '+CSStore.data.name:'Твой путь в программировании';
-      const completed=CSCourses.flatMap(c=>c.lessons).filter(l=>CSStore.data.completed.includes(l.id)).length;
-      const stats=document.getElementById('profile-stats');stats.replaceChildren();[[completed,'уроков пройдено'],[CSCourses.filter(c=>CS.percent(c)===100).length,'курсов завершено'],[Object.keys(CSStore.data.scores).filter(id=>/^(html|css|js)$/.test(id)).length,'тестов по курсам']].forEach(([v,label])=>{const s=el('div','stat');s.append(el('strong','',v),el('span','',label));stats.append(s);});
-      const progress=document.getElementById('profile-progress');progress.replaceChildren();CSCourses.forEach(c=>{progress.append(CS.progress(CS.percent(c),c.name));progress.append(el('p','help','Лучший итоговый тест: '+(CSStore.data.scores[c.id]===undefined?'ещё не пройден':CSStore.data.scores[c.id]+'%')));});
-      const resume=document.getElementById('resume');const last=byId(CSStore.data.last);resume.href='lesson.html?id='+(last?.id||'html-1');resume.textContent=last?'Продолжить: '+last.title:'Начать первый урок';
-      const badges=document.getElementById('badges');badges.replaceChildren();[['Первый шаг',completed>=1],['В ритме',completed>=5],['Знаток HTML',CS.percent(CSCourses[0])===100],['Дизайнер CSS',CS.percent(CSCourses[1])===100],['Исследователь JS',CS.percent(CSCourses[2])===100],['Точно в цель',CSCourses.some(c=>CSStore.data.scores[c.id]===100)]].forEach(([title,earned])=>badges.append(el('span','badge'+(earned?' earned':''),(earned?'✓ ':'')+title)));
-      const history=document.getElementById('history');history.replaceChildren();if(!CSStore.data.history.length)history.append(el('p','muted','Здесь появятся завершённые уроки и результаты тестов.'));else{const ul=el('ul','history');CSStore.data.history.slice().reverse().forEach(item=>{const li=el('li','',item.text),time=el('time','',new Date(item.date).toLocaleString('ru-RU'));time.dateTime=item.date;li.append(time);ul.append(li);});history.append(ul);}
+    const data=CSStore.data,all=[...lookup.values()].map(e=>e.step);
+    root.append(mainTitle('ЛИЧНЫЙ КАБИНЕТ','Мой прогресс','Данные остаются в этом браузере. Регистрация не нужна.'));
+    const grid=el('div','profile-grid'),dashboard=el('section','profile-panel'),history=el('section','profile-panel');
+    dashboard.append(el('h2','','Общий прогресс'),progress(percent(all),'Завершено из доступного'));
+    for(const course of courses){
+      const finished=course.modules.filter(m=>m.steps.every(done)).length;
+      dashboard.append(renderPercent(course),el('p','muted',finished+' из '+course.modules.length+' разделов завершено'));
     }
-    const dialog=document.getElementById('reset-dialog');document.getElementById('reset-progress').addEventListener('click',()=>dialog.showModal());document.getElementById('cancel-reset').addEventListener('click',()=>dialog.close());document.getElementById('confirm-reset').addEventListener('click',()=>{CSStore.reset();name.value='';dialog.close();render();CS.toast('Локальные данные CodeStart сброшены');});render();
+    const counts={theory:0,workshop:0,practice:0,project:0};
+    for(const {block,step} of lookup.values())if(block.type in counts&&done(step))counts[block.type]++;
+    const workshops=courses.flatMap(c=>c.modules.flatMap(m=>m.blocks)).filter(b=>b.type==='workshop'&&b.steps.every(done)).length;
+    dashboard.append(list(['Теоретические шаги: '+counts.theory,'Завершённые мастерские: '+workshops+' (шагов: '+counts.workshop+')','Самостоятельные и итоговые проекты: '+(counts.practice+counts.project)]),
+      link('Продолжить обучение',url(data.recent||start(courses[0])),'button'));
+    if(data.legacy)dashboard.append(el('p','notice','Завершения версии 1.0 ('+data.legacy+') сохранены в прежней записи. Новые шаги считаются отдельно.'));
+    history.append(el('h2','','Результаты тестов'));
+    const scores=Object.entries(data.scores).filter(([id])=>lookup.get(id)?.block.type==='quiz').map(([id,score])=>{const e=lookup.get(id);return e.course.title+' · '+e.module.title+' — '+score+'%';});
+    history.append(scores.length?list(scores):el('p','muted','Тесты ещё не пройдены.'),el('h2','','Учебная активность'));
+    history.append(data.history.length?list([...data.history].reverse().slice(0,20).map(e=>new Date(e.date).toLocaleDateString('ru-RU')+' · '+e.text)):el('p','muted','Здесь появятся завершённые задания и результаты тестов.'));
+    grid.append(dashboard,history);root.append(grid);
   }
-  function about(){
-    const author=document.getElementById('project-people');[['Автор',CodeStartConfig.AUTHOR],['Класс',CodeStartConfig.CLASS_NAME],['Руководитель',CodeStartConfig.SUPERVISOR]].forEach(([label,value])=>{if(value)author.append(el('p','',label+': '+value));});
-    document.getElementById('project-status').textContent=CodeStartConfig.PROJECT_STATUS+' · '+CodeStartConfig.APP_VERSION;
+  function free(){
+    CSEditor.make(document.querySelector('#free-editor'),{code:CSStore.cleanDraft(CSStore.data.free),free:true,save:draft=>{CSStore.data.free=draft;return CSStore.save();}});
   }
-  const page=document.body.dataset.page;
-  ({index:home,courses:catalog,lesson:lessonPage,profile,about,playground:CSPlayground.init,share:CSShare.init}[page]||(()=>{}))();
+  CS.shell();
+  if(page==='index')home();
+  if(page==='courses')catalog();
+  if(page==='lesson')lesson();
+  if(page==='profile')profile();
+  if(page==='playground')free();
+  if(page==='share')CSShare.init();
+  if(page==='about'){
+    CSShare.renderQR(document.querySelector('#about-qr'),CSShare.normalize(CodeStartConfig.PUBLIC_SITE_URL));
+    const a=document.querySelector('#public-address');a.href=CodeStartConfig.PUBLIC_SITE_URL;a.textContent=CodeStartConfig.PUBLIC_SITE_URL;
+  }
 })();

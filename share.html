@@ -1,3 +1,42 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="CodeStart — бесплатное изучение HTML, CSS и JavaScript: 28 уроков, практика, тесты и редактор кода."><meta name="color-scheme" content="light dark"><title>Поделиться CodeStart — CodeStart</title><link rel="icon" type="image/svg+xml" href="assets/icons/mark.svg"><link rel="stylesheet" href="css/style.css"><script src="js/config.js" defer></script><script src="js/storage.js" defer></script><script src="js/courses.js" defer></script><script src="js/ui.js" defer></script><script src="js/quiz.js" defer></script><script src="js/qr.js" defer></script><script src="js/share.js" defer></script><script src="js/playground.js" defer></script><script src="js/app.js" defer></script></head>
-<body data-page="share"><a class="skip" href="#main">Перейти к содержимому</a><header id="header"></header><div id="storage-warning" class="notice" role="status" hidden></div><main id="main"><div class="container page-main"><header class="page-heading"><div class="eyebrow">Открой путь другим</div><h1>Поделиться CodeStart</h1><p class="lead">Один адрес — для друзей, одноклассников и комиссии. Создай QR-код для презентации или печати.</p></header><div class="share-layout"><section class="card no-print"><h2>Публичный адрес</h2><form id="share-form"><label class="field" for="site-url"><span>HTTPS-ссылка на опубликованный сайт</span><input id="site-url" type="url" required maxlength="1000" placeholder="https://…" aria-describedby="url-help url-error"></label><p id="url-help" class="help">Укажи настоящий адрес после публикации. Проверяется формат, а не доступность сайта. Ссылка не отправляется на сервер.</p><p class="error-text" id="url-error" role="alert"></p><button class="button" type="submit">Сформировать QR-код</button></form><details><summary>Сайт ещё не опубликован?</summary><p>Сначала размести файлы на GitHub Pages по инструкции DEPLOYMENT.md. Затем укажи полученную ссылку в js/config.js, параметр PUBLIC_SITE_URL. После этого QR появится здесь и на главной странице автоматически.</p><p>Введённый здесь адрес используется только для текущего QR-кода и не меняет конфигурационный файл.</p></details><p class="help">Поддерживается адрес до 106 ASCII-байт после нормализации. QR содержит четыре модуля свободного поля, коррекцию ошибок L и экспортируется от 1024 × 1024 px.</p></section><section class="card qr-panel"><h2>Учись с CodeStart</h2><div id="qr-box"><div class="qr-empty">Публичный адрес сайта пока не настроен</div></div><p id="qr-url" class="qr-url"></p><div id="qr-actions" class="actions no-print" hidden></div></section></div></div></main><footer id="footer"></footer><div id="toast" role="status" aria-live="polite"></div><noscript><p class="notice">Включи JavaScript, чтобы открыть уроки, тесты и сохранить прогресс.</p></noscript></body></html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CodeStart — структурированные курсы HTML, CSS и JavaScript с практикой в браузере.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Публичная ссылка и QR — CodeStart</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/mark.svg">
+<script defer src="js/config.js"></script>
+<script defer src="js/courses.js"></script>
+<script defer src="js/curriculum/html.js"></script>
+<script defer src="js/curriculum/css.js"></script>
+<script defer src="js/curriculum/javascript.js"></script>
+<script defer src="js/curriculum/html-lists.js"></script>
+<script defer src="js/curriculum/css-grid.js"></script>
+<script defer src="js/curriculum/js-functions.js"></script>
+<script defer src="js/storage.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/quiz.js"></script>
+<script defer src="js/qr.js"></script>
+<script defer src="js/share.js"></script>
+<script defer src="js/sandbox.js"></script>
+<script defer src="js/playground.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body data-page="share">
+<a class="skip" href="#main">К содержанию</a>
+<header id="header"></header>
+<p class="notice shell" id="storage-warning" role="status" hidden></p>
+<main class="shell page-main" id="main">
+<section class="page-title"><p class="eyebrow">ПУБЛИЧНЫЙ АДРЕС</p><h1>Ссылка и QR.</h1><p class="lead">Открой CodeStart по ссылке или отсканируй код камерой телефона.</p></section>
+<div class="share-grid">
+  <form id="share-form"><label for="site-url">Публичный HTTPS-адрес</label><input type="url" id="site-url" required aria-describedby="url-error"><p id="url-error" role="status"></p><button class="button" type="submit">Сформировать QR-код</button><div id="qr-actions" class="actions" hidden></div></form>
+  <div class="qr-card"><div id="qr-box" class="qr-box"></div><p id="qr-url"></p></div>
+</div></main>
+<footer id="footer"></footer>
+<div id="toast" role="status"></div>
+<noscript><p class="notice shell">Включи JavaScript для работы курсов и редактора.</p></noscript>
+</body>
+</html>

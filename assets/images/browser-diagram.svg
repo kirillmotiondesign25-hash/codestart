@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 450" font-family="system-ui,sans-serif">
+  <title>Три слоя веб-страницы</title>
+  <defs><pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#E5E0FF" opacity=".32"/></pattern></defs>
+  <path d="M0 0h530v450H0z" fill="url(#g)"/>
+  <path d="M43 89h310l98 51-310 2z" fill="#141414"/>
+  <path d="M43 86h310l98 51-310 2z" fill="#D4F542"/>
+  <path d="M43 154h310l98 51-310 2z" fill="#141414"/>
+  <path d="M43 151h310l98 51-310 2z" fill="#F6F5EF"/>
+  <path d="M43 219h310l98 51-310 2z" fill="#141414"/>
+  <path d="M43 216h310l98 51-310 2z" fill="#E5E0FF"/>
+  <g fill="#141414" font-weight="850" font-size="24">
+    <text x="139" y="120">JS / ПОВЕДЕНИЕ</text><text x="139" y="185">CSS / ВИД</text><text x="139" y="250">HTML / СТРУКТУРА</text>
+  </g>
+  <path d="M268 284v31m-8-8 8 8 8-8" fill="none" stroke="#D4F542" stroke-width="3"/>
+  <path d="M111 328h314v94H111z" fill="#141414" stroke="#E5E0FF" stroke-width="2"/>
+  <path d="M111 350h314" stroke="#E5E0FF"/><circle cx="125" cy="340" r="3" fill="#D4F542"/>
+  <text x="132" y="393" font-size="26" font-weight="800" fill="#F6F5EF">Веб-страница</text>
+  <text x="355" y="392" font-size="21" font-family="monospace" fill="#D4F542">&lt;/&gt;</text>
+</svg>

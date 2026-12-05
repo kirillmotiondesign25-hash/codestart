@@ -1,55 +1,79 @@
-/* Пользовательский код запускается только внутри iframe без allow-same-origin. */
-window.CSPlayground = (() => {
-  const example={html:'<main class="card">\n  <span class="label">МОЙ ПЕРВЫЙ ПРОЕКТ</span>\n  <h1>Привет, мир!</h1>\n  <p>Большие идеи начинаются с маленькой строки кода.</p>\n  <button id="hello">Попробовать</button>\n</main>',css:'body {\n  font-family: system-ui, sans-serif;\n  background: #eef2ff;\n  color: #0f172a;\n  padding: 24px;\n}\n.card { background: white; padding: 28px; border-radius: 14px; }\nh1 { color: #6366f1; }\n.label { font-size: 11px; letter-spacing: 2px; color: #64748b; }\nbutton { background: #6366f1; color: white; border: 0; padding: 12px 20px; border-radius: 8px; cursor: pointer; }',js:'const button = document.querySelector("#hello");\nbutton.addEventListener("click", () => {\n  button.textContent = "У тебя получилось!";\n  console.log("Первый шаг сделан.");\n});'};
-  function source(draft,token,nonce) {
-    const payload=JSON.stringify({draft,token,nonce}).replace(/</g,'\\u003c');
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><script nonce="${nonce}">
-      'use strict';
-      const payload=${payload};
-      const send=(kind,text)=>parent.postMessage({source:'codestart-playground',token:payload.token,kind,text:String(text).slice(0,2000)},'*');
-      const stringify=value=>{try{return typeof value==='string'?value:JSON.stringify(value);}catch{return String(value);}};
-      ['log','warn','error'].forEach(kind=>{console[kind]=(...values)=>send(kind,values.map(stringify).join(' '));});
-      addEventListener('error',event=>send('error',event.message+' (строка '+event.lineno+')'));
-      addEventListener('unhandledrejection',event=>send('error',String(event.reason)));
-      const parsed=new DOMParser().parseFromString(payload.draft.html,'text/html');
-      parsed.querySelectorAll('script,iframe,object,embed,link,meta,base').forEach(node=>node.remove());
-      parsed.querySelectorAll('*').forEach(node=>{Array.from(node.attributes).forEach(attr=>{if(/^on/i.test(attr.name)||['srcdoc','action','formaction','target','nonce','srcset','ping'].includes(attr.name))node.removeAttribute(attr.name);if(['src','href','xlink:href'].includes(attr.name)&&!attr.value.startsWith('#')&&!/^data:image\\/(png|jpeg|gif|webp);base64,/i.test(attr.value))node.removeAttribute(attr.name);});});
-      const style=document.createElement('style');style.textContent=payload.draft.css;document.head.append(style);
-      Array.from(parsed.body.childNodes).forEach(node=>document.body.append(document.importNode(node,true)));
-      const script=document.createElement('script');script.nonce=payload.nonce;script.textContent=payload.draft.js;document.body.append(script);
-      send('ready','Код запущен.');
-    <\/script></body></html>`;
-  }
-  function init() {
-    const editor=document.getElementById('code-editor'),lines=document.getElementById('line-numbers'),frame=document.getElementById('preview'),output=document.getElementById('console-output'),saveStatus=document.getElementById('save-status');
-    let active='html',draft={...example,...CSStore.data.drafts},token='',logCount=0,timer;
-    function numbers(){lines.textContent=Array.from({length:editor.value.split('\n').length},(_,i)=>i+1).join('\n');lines.scrollTop=editor.scrollTop;}
-    function persist(){CSStore.data.drafts={...draft};const ok=CSStore.save();saveStatus.textContent=ok?'Черновик сохранён в браузере':'Черновик только в этой вкладке';}
-    function show(){editor.value=draft[active];editor.setAttribute('aria-label','Редактор '+active.toUpperCase());numbers();document.querySelectorAll('[role=tab]').forEach(t=>{const selected=t.dataset.language===active;t.setAttribute('aria-selected',String(selected));t.tabIndex=selected?0:-1;});}
-    document.querySelectorAll('[role=tab]').forEach((tab,i)=>{
-      tab.addEventListener('click',()=>{draft[active]=editor.value;active=tab.dataset.language;show();});
-      tab.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const tabs=[...document.querySelectorAll('[role=tab]')];const index=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;tabs[index].click();tabs[index].focus();}});
+window.CSEditor = (() => {
+  const example={html:'<main><h1>Привет, мир!</h1><button id="hello">Нажми меня</button></main>',css:'body { font: 18px system-ui; padding: 24px; }\nh1 { color: #4935f5; }',js:'document.querySelector("#hello").addEventListener("click", (event) => {\n  event.target.textContent = "Событие обработано";\n});'};
+  const files={html:'index.html',css:'style.css',js:'script.js'};
+  function make(host,{code,language='html',save,checks=[],pass,free=false}){
+    const {el,button}=CS;
+    let draft=code,active=language,timer;
+    const bar=el('div','editor-bar'),tabs=el('div','editor-tabs');
+    tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Файлы проекта');
+    const surface=el('div','editor-surface'),lines=el('pre','line-numbers','1'),editor=el('textarea','code-input');
+    lines.setAttribute('aria-hidden','true');editor.spellcheck=false;editor.maxLength=50000;editor.id='editor-input';
+    surface.append(lines,editor);
+    const tabEls=Object.keys(files).map(lang=>{
+      const tab=button(lang==='js'?'JavaScript':lang.toUpperCase(),()=>{active=lang;show();},'editor-tab');
+      tab.setAttribute('role','tab');tab.id='tab-'+lang;tab.setAttribute('aria-controls','editor-panel');return tab;
     });
-    editor.addEventListener('input',()=>{draft[active]=editor.value;numbers();saveStatus.textContent='Сохраняем…';clearTimeout(timer);timer=setTimeout(persist,350);});
+    tabEls.forEach((tab,i)=>tab.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?2:(i+(e.key==='ArrowRight'?1:2))%3;tabEls[next].click();tabEls[next].focus();
+    }));
+    tabs.append(...tabEls);
+    const filename=el('span','filename');bar.append(tabs,filename);
+    surface.id='editor-panel';surface.setAttribute('role','tabpanel');
+    const numbers=()=>{lines.textContent=editor.value.split('\n').map((_,i)=>i+1).join('\n');lines.scrollTop=editor.scrollTop;};
+    function show(){
+      editor.value=draft[active];editor.setAttribute('aria-label','Редактор '+files[active]);filename.textContent=files[active];numbers();
+      tabEls.forEach((tab,i)=>{const selected=Object.keys(files)[i]===active;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;if(selected)surface.setAttribute('aria-labelledby',tab.id);});
+    }
+    const status=el('p','save-status','Черновик сохраняется при изменении.');
+    status.setAttribute('role','status');
+    function persist(){status.textContent=save({...draft})?'Сохранено в этом браузере':'Изменения только в этой вкладке';}
+    editor.addEventListener('input',()=>{draft[active]=editor.value;numbers();clearTimeout(timer);timer=setTimeout(persist,220);});
     editor.addEventListener('scroll',()=>{lines.scrollTop=editor.scrollTop;});
-    // Tab сохраняет обычную навигацию; Ctrl+Enter запускает пример.
-    editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}});
-    function random(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');}
-    function run(){draft[active]=editor.value;persist();token=random();logCount=0;output.textContent='';frame.srcdoc=source(draft,token,random());}
-    window.addEventListener('message',e=>{const m=e.data;if(e.source!==frame.contentWindow||!m||m.source!=='codestart-playground'||m.token!==token||typeof m.text!=='string'||!['log','warn','error','ready'].includes(m.kind)||logCount>=100)return;logCount++;output.textContent+=(m.kind==='error'?'Ошибка: ':m.kind==='warn'?'Внимание: ':'')+m.text.slice(0,2000)+'\n';});
-    document.getElementById('run-code').addEventListener('click',run);
-    document.getElementById('stop-code').addEventListener('click',()=>{token='';frame.removeAttribute('srcdoc');frame.src='about:blank';output.textContent='Предпросмотр остановлен.';});
-    const dialog=document.getElementById('editor-confirm');let pending=null;
-    function ask(action){pending=action;dialog.showModal();}
-    document.getElementById('editor-cancel').addEventListener('click',()=>dialog.close());
-    document.getElementById('editor-accept').addEventListener('click',()=>{dialog.close();if(pending)pending();});
-    document.getElementById('clear-code').addEventListener('click',()=>ask(()=>{draft={html:'',css:'',js:''};show();persist();run();}));
-    document.getElementById('restore-code').addEventListener('click',()=>ask(()=>{draft={...example};show();persist();run();}));
-    window.addEventListener('pagehide',()=>{draft[active]=editor.value;persist();});
-    show();
-    // Сохранённый код не запускается сам: ошибочный цикл не должен блокировать каждое открытие.
-    if(Object.keys(CSStore.data.drafts).length){saveStatus.textContent='Черновик восстановлен';output.textContent='Нажми «Запустить код», чтобы увидеть результат.';}
-    else run();
+    window.addEventListener('pagehide',()=>{if(timer){clearTimeout(timer);persist();}});
+    const output=el('pre','console-output'),results=el('div','check-results');results.setAttribute('role','status');
+    const frame=el('iframe','preview');frame.title='Предпросмотр ученического кода';frame.setAttribute('sandbox','allow-scripts');frame.referrerPolicy='no-referrer';
+    const runner=CSSandbox.attach(frame,(kind,data)=>{
+      if(kind==='checks'){
+        const list=el('ul','check-list');
+        results.replaceChildren(el('strong','',data.every(Boolean)?'Все критерии выполнены':'Есть критерии для доработки'),list);
+        data.forEach((ok,i)=>list.append(el('li',ok?'pass':'fail',(ok?'Готово — ':'Проверь — ')+checks[i].label)));
+        if(data.every(Boolean))pass?.();return;
+      }
+      if(kind==='timeout'){results.textContent=data;return;}
+      output.textContent+=(kind==='error'?'Ошибка: ':kind==='warn'?'Внимание: ':'')+data+'\n';
+    });
+    function run(verify){
+      clearTimeout(timer);persist();output.textContent='';
+      results.textContent=verify?'Проверяем решение…':'';
+      runner.run(draft,verify?checks:[]);
+    }
+    editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run(false);}});
+    const controls=el('div','editor-controls');
+    controls.append(button('Запустить',()=>run(false),'button small'),button('Остановить',()=>{runner.stop();output.textContent='Предпросмотр остановлен.';results.textContent='';},'button small secondary'));
+    if(checks.length)controls.append(button('Проверить решение',()=>run(true),'button small accent'));
+    const exports=el('details','exports');exports.append(el('summary','','Экспорт файлов'));
+    const exportActions=el('div','actions');
+    Object.keys(files).forEach(lang=>exportActions.append(button(files[lang],()=>{
+      let value=draft[lang];
+      if(lang==='html'){
+        const head='<meta charset="utf-8"><link rel="stylesheet" href="style.css">';
+        value=/<\/head\s*>/i.test(value)?value.replace(/<\/head\s*>/i,head+'</head>'):'<!doctype html><head>'+head+'</head>'+value;
+        const script='<script src="script.js"></script>';
+        value=/<\/body\s*>/i.test(value)?value.replace(/<\/body\s*>/i,script+'</body>'):value+script;
+      }
+      CS.download(new Blob([value],{type:'text/plain;charset=utf-8'}),files[lang]);
+    },'text-button')));
+    exports.append(exportActions);
+    if(free){
+      for(const [label,next] of [['Очистить',{html:'',css:'',js:''}],['Загрузить шаблон',example]]){
+        controls.append(button(label,()=>{if(!confirm(label+'? Текущий черновик будет заменён.'))return;runner.stop();output.textContent='';draft={...next};show();persist();},'button small secondary'));
+      }
+    }
+    const preview=el('section','preview-panel');preview.id='step-preview';preview.append(el('h3','','Предпросмотр'),frame);
+    const consoleBlock=el('details','editor-console');consoleBlock.open=true;consoleBlock.append(el('summary','','Консоль'),output);
+    host.append(bar,surface,controls,status,results,preview,consoleBlock,exports);show();
+    return {results};
   }
-  return {init,source,example};
+  return {make};
 })();
